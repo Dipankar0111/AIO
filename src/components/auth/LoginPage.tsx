@@ -83,6 +83,8 @@ export const LoginPage: React.FC = () => {
       if (lower.includes('email not confirmed')) {
         setNeedsConfirmation(true);
         setErrorMsg('Your email is not confirmed yet. Click the link in your inbox (or Spam), or resend it below.');
+      } else if (lower.includes('rate limit')) {
+        setErrorMsg('Too many signup emails sent right now. Try Google/GitHub sign-in or Continue as Guest below.');
       } else if (lower.includes('failed to fetch') || lower.includes('networkerror') || lower.includes('fetch')) {
         setIsServerUnreachable(true);
         setErrorMsg('Cannot reach the Supabase auth server. Your Supabase project may be paused/deleted or blocked by your network.');
@@ -335,6 +337,14 @@ export const LoginPage: React.FC = () => {
               GitHub
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={enterGuestMode}
+            className="w-full rounded-btn border border-dashed border-theme-borderStrong py-2 text-[11px] font-mono text-theme-secondary hover:text-theme-accent hover:border-theme-accent transition-colors"
+          >
+            Continue as Guest (Local Mode) →
+          </button>
         </div>
 
         {/* Workspace Highlights */}
