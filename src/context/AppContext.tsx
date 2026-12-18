@@ -16,6 +16,8 @@ interface AppContextType {
   // Auth
   user: User | null;
   authLoading: boolean;
+  isGuestMode: boolean;
+  enterGuestMode: () => void;
   signOut: () => Promise<void>;
   updateProfileName: (name: string) => Promise<void>;
 
@@ -99,6 +101,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Supabase Auth State
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
+  const [isGuestMode, setIsGuestMode] = useState<boolean>(false);
 
   useEffect(() => {
     if (!supabase) {
@@ -121,11 +124,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
+  const enterGuestMode = useCallback(() => {
+    setIsGuestMode(true);
+  }, []);
+
   const signOut = useCallback(async () => {
     if (supabase) {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut().catch(() => {});
     }
     setUser(null);
+    setIsGuestMode(false);
   }, []);
 
   const updateProfileName = useCallback(async (name: string) => {
@@ -456,6 +464,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       value={{
         user,
         authLoading,
+        isGuestMode,
+        enterGuestMode,
         signOut,
         updateProfileName,
         theme,

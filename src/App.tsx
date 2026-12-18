@@ -13,7 +13,7 @@ import { LoginPage } from './components/auth/LoginPage';
 import { isSupabaseConfigured } from './lib/supabase';
 
 const MainLayout: React.FC = () => {
-  const { activeTab, user, authLoading } = useApp();
+  const { activeTab, user, authLoading, isGuestMode } = useApp();
 
   if (isSupabaseConfigured && authLoading) {
     return (
@@ -28,7 +28,7 @@ const MainLayout: React.FC = () => {
     );
   }
 
-  if (isSupabaseConfigured && !user) {
+  if (isSupabaseConfigured && !user && !isGuestMode) {
     return (
       <>
         <LoginPage />

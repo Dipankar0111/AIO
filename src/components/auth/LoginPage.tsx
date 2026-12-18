@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
-  const { theme, toggleTheme } = useApp();
+  const { theme, toggleTheme, enterGuestMode } = useApp();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -29,6 +29,7 @@ export const LoginPage: React.FC = () => {
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [isResending, setIsResending] = useState(false);
+  const [isServerUnreachable, setIsServerUnreachable] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,6 +38,7 @@ export const LoginPage: React.FC = () => {
     setErrorMsg(null);
     setInfoMsg(null);
     setNeedsConfirmation(false);
+    setIsServerUnreachable(false);
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !password) {
@@ -77,9 +79,13 @@ export const LoginPage: React.FC = () => {
       }
     } catch (err: any) {
       const msg = err?.message || 'Authentication failed. Please try again.';
-      if (msg.toLowerCase().includes('email not confirmed')) {
+      const lower = msg.toLowerCase();
+      if (lower.includes('email not confirmed')) {
         setNeedsConfirmation(true);
         setErrorMsg('Your email is not confirmed yet. Click the link in your inbox (or Spam), or resend it below.');
+      } else if (lower.includes('failed to fetch') || lower.includes('networkerror') || lower.includes('fetch')) {
+        setIsServerUnreachable(true);
+        setErrorMsg('Cannot reach the Supabase auth server. Your Supabase project may be paused/deleted or blocked by your network.');
       } else {
         setErrorMsg(msg);
       }
@@ -206,6 +212,15 @@ export const LoginPage: React.FC = () => {
                   className="self-start ml-6 text-[11px] font-semibold underline hover:opacity-80 disabled:opacity-50"
                 >
                   {isResending ? 'Sending...' : 'Resend confirmation email'}
+                </button>
+              )}
+              {isServerUnreachable && (
+                <button
+                  type="button"
+                  onClick={enterGuestMode}
+                  className="self-start ml-6 text-[11px] font-semibold underline hover:opacity-80"
+                >
+                  Continue without sign-in (Local Mode) →
                 </button>
               )}
             </div>
